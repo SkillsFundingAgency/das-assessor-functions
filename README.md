@@ -35,6 +35,7 @@ For local development, use the following as a starting point:
     "EnvironmentName": "LOCAL",
     "ConfigNames": "SFA.DAS.AssessorFunctions",
     "ConfigurationStorageConnectionString": "UseDevelopmentStorage=true",
+    "AzureWebJobsServiceBus": "Disabled",
 
     "DatabaseMaintenanceTimerSchedule": "0 0 0 * * *",
     "AssessmentsSummaryUpdateSchedule": "0 0 0 * * *",
@@ -70,6 +71,38 @@ For example:
 ```
 
 runs at midnight every day.
+
+### Service Bus and employer certificate printing
+
+`EmployerPrintFunction` is an NServiceBus handler for `OutcomeRecordedEvent`. When a Pass outcome is recorded for a configured employer account, it requests the first print of the certificate through the Assessor Inner API using the configured address.
+
+`AzureWebJobsServiceBus` must be a real Service Bus connection string to run the handler locally. Setting it to `Disabled` (as above) turns NServiceBus off so the other functions can run without Service Bus.
+
+Employers are configured in the `FunctionsOptions:EmployerPrintCertificates` section of `SFA.DAS.AssessorFunctions` configuration. An employer is identified by the combination of `AccountId` and `EmployerName`: an event is only processed when both match (the name is compared case-insensitively).:
+
+```json
+"FunctionsOptions": {
+  "EmployerPrintCertificates": {
+    "Employers": [
+      {
+        "AccountId": 12345,
+        "EmployerName": "...",
+        "Address": {
+          "ContactName": "...",
+          "ContactOrganisation": "...",
+          "ContactAddLine1": "...",
+          "ContactAddLine2": "",
+          "ContactAddLine3": "",
+          "ContactAddLine4": "",
+          "ContactPostCode": "..."
+        }
+      }
+    ]
+  }
+}
+```
+
+`AccountId` and `EmployerName` combinations must be unique, `AccountId` must be positive, and `EmployerName`, `ContactName`, `ContactOrganisation`, `ContactAddLine1` and `ContactPostCode` are required. Invalid configuration stops the function app at startup.
 
 ### Running selected functions locally
 
