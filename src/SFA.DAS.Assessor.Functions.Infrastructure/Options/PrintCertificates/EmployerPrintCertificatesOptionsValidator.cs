@@ -38,7 +38,7 @@ namespace SFA.DAS.Assessor.Functions.Infrastructure.Options.PrintCertificates
                     failures.Add($"{prefix}:EmployerName must not be empty");
                 }
                 else if (employer.AccountId > 0
-                    && !employerKeys.Add((employer.AccountId, employer.EmployerName.ToUpperInvariant())))
+                    && !employerKeys.Add((employer.AccountId, employer.EmployerName.Trim().ToUpperInvariant())))
                 {
                     failures.Add($"{prefix}:AccountId {employer.AccountId} and EmployerName combination is duplicated");
                 }

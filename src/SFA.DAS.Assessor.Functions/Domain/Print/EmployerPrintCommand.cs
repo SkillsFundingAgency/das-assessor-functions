@@ -54,7 +54,7 @@ namespace SFA.DAS.Assessor.Functions.Domain.Print
             // both the account id and the employer name must match; a match on only one of them is ignored
             var employer = _options.Value.Employers?.FirstOrDefault(e =>
                 e.AccountId == accountId
-                && string.Equals(e.EmployerName, message.EmployerName, StringComparison.OrdinalIgnoreCase));
+                && string.Equals(e.EmployerName?.Trim(), message.EmployerName.Trim(), StringComparison.OrdinalIgnoreCase));
 
             if (employer == null)
             {

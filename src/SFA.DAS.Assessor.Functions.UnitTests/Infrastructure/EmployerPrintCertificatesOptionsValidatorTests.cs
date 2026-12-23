@@ -61,6 +61,12 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Infrastructure
         }
 
         [Test]
+        public void Validate_WhenDuplicateDiffersOnlyBySurroundingWhitespace_Fails()
+        {
+            _sut.Validate(null, Options(ValidEmployer(1, "Employer"), ValidEmployer(1, " Employer "))).Failed.Should().BeTrue();
+        }
+
+        [Test]
         public void Validate_WhenSameAccountIdHasDifferentEmployerNames_Succeeds()
         {
             _sut.Validate(null, Options(ValidEmployer(1, "Employer A"), ValidEmployer(1, "Employer B"))).Succeeded.Should().BeTrue();

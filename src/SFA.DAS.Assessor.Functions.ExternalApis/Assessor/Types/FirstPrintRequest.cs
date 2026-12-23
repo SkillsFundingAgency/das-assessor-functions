@@ -1,7 +1,10 @@
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace SFA.DAS.Assessor.Functions.ExternalApis.Assessor.Types
 {
+    [JsonConverter(typeof(StringEnumConverter))]
     public enum FirstPrintSendTo
     {
         None = 0,

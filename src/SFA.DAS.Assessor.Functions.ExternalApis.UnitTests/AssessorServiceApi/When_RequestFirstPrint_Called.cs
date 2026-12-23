@@ -6,6 +6,7 @@ using SFA.DAS.Assessor.Functions.ExternalApis.Assessor.Types;
 using System;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -62,6 +63,22 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis.UnitTests.AssessorServiceApi
             result.Outcome.Should().Be(expected);
             result.StatusCode.Should().Be(statusCode);
             _calls.Should().Be(1);
+        }
+
+        [Test]
+        public async Task Then_SendTo_IsSerializedByName()
+        {
+            string body = null;
+            _mockHttpMessageHandler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .Callback<HttpRequestMessage, CancellationToken>((r, _) => body = r.Content.ReadAsStringAsync().Result)
+                .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.NoContent });
+
+            await _sut.RequestFirstPrint(_certificateId, CreateRequest());
+
+            using var json = JsonDocument.Parse(body);
+            json.RootElement.GetProperty("SendTo").GetString().Should().Be("Employer");
         }
 
         [Test]

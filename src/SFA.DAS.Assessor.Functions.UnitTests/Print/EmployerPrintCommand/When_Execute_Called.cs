@@ -143,6 +143,17 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Print.EmployerPrintCommand
             _mockApiClient.Verify(a => a.RequestFirstPrint(It.IsAny<Guid>(), It.IsAny<FirstPrintRequest>()), Times.Once);
         }
 
+        [TestCase("  Example employer  ")]
+        [TestCase("Example employer\t")]
+        public async Task Then_EmployerNameIsComparedIgnoringSurroundingWhitespace(string employerName)
+        {
+            SetupApi(FirstPrintRequestResponse.FromStatusCode(HttpStatusCode.NoContent));
+
+            await Execute(CreateEvent(employerName: employerName));
+
+            _mockApiClient.Verify(a => a.RequestFirstPrint(It.IsAny<Guid>(), It.IsAny<FirstPrintRequest>()), Times.Once);
+        }
+
         [Test]
         public async Task Then_ConfiguredEmployer_RequestsFirstPrintWithConfiguredAddress()
         {
