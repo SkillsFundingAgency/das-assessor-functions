@@ -40,9 +40,25 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Infrastructure
         }
 
         [Test]
+        public void Validate_WhenEmployersCollectionIsAbsent_Succeeds()
+        {
+            _sut.Validate(null, new EmployerPrintCertificatesOptions { Employers = null })
+                .Succeeded.Should().BeTrue();
+        }
+
+        [Test]
         public void Validate_WhenEmployersAreValid_Succeeds()
         {
             _sut.Validate(null, Options(ValidEmployer(1, "Employer A"), ValidEmployer(2, "Employer B"))).Succeeded.Should().BeTrue();
+        }
+
+        [Test]
+        public void Validate_WhenNullEmployerEntryIsPresent_FailsWithEntryIndex()
+        {
+            var result = _sut.Validate(null, Options((EmployerPrintEmployerOptions)null));
+
+            result.Failed.Should().BeTrue();
+            result.Failures.Should().ContainSingle("EmployerPrintCertificates:Employers:0 must not be empty");
         }
 
         [Test]
@@ -52,6 +68,15 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Infrastructure
 
             result.Failed.Should().BeTrue();
             result.Failures.Should().ContainSingle(f => f.Contains("AccountId") && f.Contains("duplicated"));
+        }
+
+        [Test]
+        public void Validate_WhenDuplicateHasInvalidAccountId_DoesNotReportDuplicate()
+        {
+            var result = _sut.Validate(null, Options(ValidEmployer(0, "Employer"), ValidEmployer(0, "Employer")));
+
+            result.Failures.Should().HaveCount(2);
+            result.Failures.Should().OnlyContain(f => f.Contains("positive account id"));
         }
 
         [Test]
@@ -89,10 +114,14 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Infrastructure
             result.Failures.Should().ContainSingle(f => f.Contains("EmployerName"));
         }
 
-        [Test]
-        public void Validate_WhenAccountIdIsMissing_Fails()
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void Validate_WhenAccountIdIsNotPositive_Fails(long accountId)
         {
-            _sut.Validate(null, Options(ValidEmployer(0))).Failed.Should().BeTrue();
+            var result = _sut.Validate(null, Options(ValidEmployer(accountId)));
+
+            result.Failed.Should().BeTrue();
+            result.Failures.Should().ContainSingle(f => f.Contains("positive account id"));
         }
 
         [Test]
@@ -102,6 +131,29 @@ namespace SFA.DAS.Assessor.Functions.UnitTests.Infrastructure
             employer.Address = null;
 
             _sut.Validate(null, Options(employer)).Failed.Should().BeTrue();
+        }
+
+        [Test]
+        public void Validate_WhenMultipleFieldsAreInvalid_ReturnsAllFailuresWithoutAddressValues()
+        {
+            var employer = new EmployerPrintEmployerOptions
+            {
+                AccountId = 0,
+                EmployerName = " ",
+                Address = new EmployerPrintAddressOptions
+                {
+                    ContactName = " ",
+                    ContactOrganisation = null,
+                    ContactAddLine1 = "\t",
+                    ContactPostCode = ""
+                }
+            };
+
+            var result = _sut.Validate(null, Options(employer));
+
+            result.Failures.Should().HaveCount(6);
+            result.Failures.Should().OnlyContain(f => !f.Contains("configured"));
+            result.Failures.Should().NotContain(f => f.Contains("\t"));
         }
 
         [TestCase("ContactName")]
