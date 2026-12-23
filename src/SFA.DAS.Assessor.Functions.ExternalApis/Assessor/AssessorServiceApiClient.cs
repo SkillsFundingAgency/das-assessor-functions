@@ -108,6 +108,30 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis.Assessor
             }
         }
 
+        public async Task<FirstPrintRequestResponse> RequestFirstPrint(Guid certificateId, FirstPrintRequest model)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Put, $"/api/v1/certificates/{certificateId}/printrequest"))
+            {
+                try
+                {
+                    // a single attempt is made as the caller owns the retry and recovery policy
+                    using (var response = await PutRequestWithoutRetry(request, model))
+                    {
+                        return FirstPrintRequestResponse.FromStatusCode(response.StatusCode);
+                    }
+                }
+                catch (HttpRequestException ex)
+                {
+                    return FirstPrintRequestResponse.FromException(ex);
+                }
+                catch (TaskCanceledException ex)
+                {
+                    // HttpClient timeout
+                    return FirstPrintRequestResponse.FromException(ex);
+                }
+            }
+        }
+
         public async Task CompleteSchedule(Guid scheduleRunId)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/schedule?scheduleRunId={scheduleRunId}"))

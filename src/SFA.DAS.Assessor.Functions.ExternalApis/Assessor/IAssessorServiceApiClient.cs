@@ -22,6 +22,12 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis.Assessor
         Task<CertificatesForBatchNumberResponse> GetCertificatesForBatchNumber(int batchNumber);
         Task<int> GetCertificatesReadyToPrintCount();
         Task<ValidationResponse> UpdateCertificatesPrintStatus(CertificatesPrintStatusUpdateRequest model);
+
+        /// <summary>
+        /// Requests the first print of a certificate. Makes a single attempt (no retries) and classifies the
+        /// response so that the caller can decide how to handle conflicts, permanent and technical failures.
+        /// </summary>
+        Task<FirstPrintRequestResponse> RequestFirstPrint(Guid certificateId, FirstPrintRequest model);
         
         Task CompleteSchedule(Guid scheduleRunId);
         Task<ScheduleRun> GetSchedule(ScheduleType scheduleType);

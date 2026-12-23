@@ -246,6 +246,16 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis
             }
         }
 
+        protected async Task<HttpResponseMessage> PutRequestWithoutRetry<T>(HttpRequestMessage requestMessage, T model)
+        {
+            if (requestMessage.Method != HttpMethod.Put)
+            {
+                throw new ArgumentOutOfRangeException(nameof(requestMessage), $"Request must be {nameof(HttpMethod.Put)}");
+            }
+
+            return await _httpClient.PutAsJsonAsync(requestMessage.RequestUri, model);
+        }
+
         protected async Task Delete(HttpRequestMessage requestMessage)
         {
             if (requestMessage.Method != HttpMethod.Delete)

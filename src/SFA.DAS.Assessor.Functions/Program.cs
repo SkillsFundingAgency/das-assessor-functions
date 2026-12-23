@@ -3,8 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using NServiceBus;
 using SFA.DAS.Assessor.Functions.Extensions;
 using SFA.DAS.RequestApprenticeTraining.Functions.Extensions;
+
+[assembly: NServiceBusTriggerFunction(ConfigureNServiceBusExtension.EndpointName)]
 
 namespace SFA.DAS.Assessor.Functions
 {
@@ -12,12 +15,14 @@ namespace SFA.DAS.Assessor.Functions
     {
         static async Task Main(string[] args)
         {
+            var configBuilder = new ConfigurationBuilder();
+            configBuilder.AddConfiguration();
+            var configuration = configBuilder.Build();
+
             var host = new HostBuilder()
                 .ConfigureFunctionsWebApplication()
-                .ConfigureAppConfiguration((hostingContext, config) =>
-                {
-                    config.AddConfiguration();
-                })
+                .ConfigureAppConfiguration(builder => builder.AddConfiguration(configuration))
+                .ConfigureNServiceBus(configuration)
                 .ConfigureServices((context, services) =>
                 {
                     services.AddOpenTelemetryRegistration(context.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]!);

@@ -17,6 +17,15 @@
     "configurationStorageConnectionString": {
       "type": "securestring"
     },
+    "SharedServiceBusFqdn": {
+      "type": "string"
+    },
+    "serviceBusConnectionString": {
+      "type": "string"
+    },
+    "sharedServiceBusName": {
+      "type": "string"
+    },
     "loggingRedisConnectionString": {
       "type": "securestring"
     },
@@ -332,6 +341,14 @@
                   "value": "[parameters('functionsExtensionVersion')]"
                 },
                 {
+                  "name": "AzureWebJobsServiceBus__fullyQualifiedNamespace",
+                  "value": "[parameters('SharedServiceBusFqdn')]"
+                },
+                {
+                  "name": "AzureWebJobsServiceBus",
+                  "value": "[parameters('serviceBusConnectionString')]"
+                },
+                {
                   "name": "LoggingRedisConnectionString",
                   "value": "[parameters('loggingRedisConnectionString')]"
                 },
@@ -416,6 +433,30 @@
         "[variables('resourceGroupName')]",
         "[concat(variables('appServicePlanName'), '-', parameters('utcValue'))]"
       ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2021-04-01",
+      "name": "[concat(variables('functionAppName'), '-sb-role', parameters('utcValue'))]",
+      "resourceGroup": "[parameters('sharedEnvResourceGroup')]",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(variables('deploymentUrlBase'),'role-assignments/role-assignment-service-bus.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "principalId": {
+            "value": "[reference(concat(variables('functionAppName'), '-', parameters('utcValue'))).outputs.managedServiceIdentityId.value]"
+          },
+          "assignmentType": {
+            "value": "ServiceBusOwner"
+          },
+          "resourceName": {
+            "value": "[parameters('sharedServiceBusName')]"
+          }
+        }
+      }
     },
     {
       "apiVersion": "2021-04-01",

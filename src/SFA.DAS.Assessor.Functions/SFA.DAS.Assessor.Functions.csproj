@@ -20,12 +20,19 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
     <PackageReference Include="Microsoft.DurableTask.Client" Version="1.5.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NServiceBus.AzureFunctions.Worker.ServiceBus" Version="5.0.0" />
+    <PackageReference Include="NServiceBus.Persistence.AzureTable" Version="6.0.0" />
+    <PackageReference Include="SFA.DAS.AssessorService.Messages" Version="0.1.309-prerelease-3" />
     <PackageReference Include="SFA.DAS.Configuration.AzureTableStorage" Version="17.1.113" />
   </ItemGroup>
   <ItemGroup>
     <!--Transitive package updates -->
     <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the NServiceBus global using clashes with the local ICommand interface -->
+    <Using Remove="NServiceBus" />
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">

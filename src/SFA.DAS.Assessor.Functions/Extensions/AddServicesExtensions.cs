@@ -125,6 +125,11 @@ namespace SFA.DAS.RequestApprenticeTraining.Functions.Extensions
             services.Configure<BlobSasTokenGeneratorOptions>(
                 config.GetSection($"{printCertificatesOptions}:{nameof(BlobSasTokenGeneratorOptions)}"));
 
+            services.AddSingleton<IValidateOptions<EmployerPrintCertificatesOptions>, EmployerPrintCertificatesOptionsValidator>();
+            services.AddOptions<EmployerPrintCertificatesOptions>()
+                .Bind(config.GetSection($"{functionsOptions}:{EmployerPrintCertificatesOptions.SectionName}"))
+                .ValidateOnStart();
+
             var importLearnerOptions = $"{functionsOptions}:{nameof(ImportLearnersOptions)}";
             services.Configure<ImportLearnersOptions>(
                 config.GetSection(importLearnerOptions));
@@ -255,6 +260,7 @@ namespace SFA.DAS.RequestApprenticeTraining.Functions.Extensions
             services.AddTransient<IPrintResponseCommand, PrintResponseCommand>();
             services.AddTransient<IDeliveryNotificationCommand, DeliveryNotificationCommand>();
             services.AddTransient<IPrintStatusUpdateCommand, PrintStatusUpdateCommand>();
+            services.AddTransient<IEmployerPrintCommand, EmployerPrintCommand>();
             services.AddTransient<IBlobStorageSamplesCommand, BlobStorageSamplesCommand>();
             services.AddTransient<IBlobSasTokenGeneratorCommand, BlobSasTokenGeneratorCommand>();
             services.AddTransient<IRebuildExternalApiSandboxCommand, RebuildExternalApiSandboxCommand>();
