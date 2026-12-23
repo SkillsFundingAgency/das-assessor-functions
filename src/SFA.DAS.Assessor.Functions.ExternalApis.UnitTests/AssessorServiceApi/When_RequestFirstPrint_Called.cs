@@ -24,7 +24,7 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis.UnitTests.AssessorServiceApi
             _calls = 0;
         }
 
-        private FirstPrintRequest CreateRequest() => new FirstPrintRequest
+        private static FirstPrintRequest CreateRequest() => new FirstPrintRequest
         {
             SendTo = FirstPrintSendTo.Employer,
             PrintRequestedBy = "Employer",
@@ -72,7 +72,7 @@ namespace SFA.DAS.Assessor.Functions.ExternalApis.UnitTests.AssessorServiceApi
             _mockHttpMessageHandler
                 .Protected()
                 .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-                .Callback<HttpRequestMessage, CancellationToken>((r, _) => body = r.Content.ReadAsStringAsync().Result)
+                .Callback<HttpRequestMessage, CancellationToken>((r, token) => body = r.Content.ReadAsStringAsync(token).Result)
                 .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.NoContent });
 
             await _sut.RequestFirstPrint(_certificateId, CreateRequest());
